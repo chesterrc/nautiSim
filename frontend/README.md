@@ -1,7 +1,8 @@
 # nautiSIM frontend (preliminary)
 
-A Vite + React app that draws the simulation with three.js: an ocean plane, simple
-ship meshes, an orbit camera, and reset / step / play-pause controls.
+A Vite + React app that draws an ocean plane with three.js, with an orbit camera,
+and shows whether the backend is reachable. There are no ships and no simulation
+controls.
 
 ## Setup
 
@@ -18,8 +19,9 @@ npm run dev
 ```
 
 Open the URL Vite prints (http://localhost:5173 by default). `/api` is proxied to
-the backend at `http://localhost:5000`; start the backend separately. Without it
-the app shows "Cannot reach the backend" and retries every 3 seconds.
+the backend at `http://localhost:5000`; start the backend separately. The app
+calls `GET /api/health` every 3 seconds and shows either "Connected to the
+backend" or "Cannot reach the backend".
 
 Drag to orbit, right-drag to pan, scroll to zoom.
 
@@ -29,7 +31,7 @@ Drag to orbit, right-drag to pan, scroll to zoom.
 npm test
 ```
 
-Vitest and React Testing Library with a mocked backend. No server or GPU needed.
+Vitest and React Testing Library with `fetch` mocked. No server or GPU needed.
 The WebGL view is covered by the end-to-end tests below.
 
 ## End-to-end tests
@@ -41,9 +43,9 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Playwright starts its own dev server on port 5174 and mocks `/api` in the browser,
-so no backend is needed. To run against the real backend, start it on port 5000
-and set `E2E_REAL` (this resets and steps the live simulation):
+Playwright starts its own dev server on port 5174 and mocks `/api/health` in the
+browser, so no backend is needed. To run against the real backend, start it on
+port 5000 and set `E2E_REAL`:
 
 ```
 E2E_REAL=1 npm run test:e2e              # bash
@@ -60,12 +62,3 @@ npm run build
 
 Output goes to `dist/`. `npm run preview` serves it with the same `/api` proxy.
 A real deployment would need its own `/api` routing.
-
-## Notes
-
-- Scene mapping (`src/mapping.js`): sim `+x` is scene `+x`, sim `+y` is scene `-z`,
-  centred on the world, with `rotation.y = heading`.
-- The API contract has no ship dimensions, so ships are drawn at 4% of the longer
-  world side. They are not to scale.
-- Play sends one step at a time, about 100 ms after the previous one returns.
-  Step requests send empty actions; there is no manual ship steering yet.

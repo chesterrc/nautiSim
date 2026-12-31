@@ -1,45 +1,41 @@
-import Controls from './components/Controls.jsx';
+import { useEffect, useState } from 'react';
+import { checkHealth } from './api.js';
 import OceanScene from './scene/OceanScene.jsx';
-import { useSimulation } from './useSimulation.js';
+
+export const CHECK_INTERVAL_MS = 3000;
 
 export default function App() {
-  const sim = useSimulation();
+  const [connected, setConnected] = useState(null); // null until the first check
+
+  useEffect(() => {
+    let timer;
+    let stopped = false;
+    const check = async () => {
+      const ok = await checkHealth();
+      if (stopped) return;
+      setConnected(ok);
+      timer = setTimeout(check, CHECK_INTERVAL_MS);
+    };
+    check();
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+  }, []);
 
   return (
     <main>
-      <OceanScene state={sim.state} />
+      <OceanScene />
       <div className="hud">
         <h1>nautiSIM</h1>
-        {sim.connection === 'connecting' && <p>Connecting to the backend…</p>}
-        {sim.connection === 'offline' && (
-          <div className="banner" role="alert">
-            <p>
-              <strong>Cannot reach the backend.</strong> Check that it is running on
-              http://localhost:5000. Retrying automatically.
-            </p>
-            <button type="button" onClick={sim.retry}>
-              Retry now
-            </button>
-          </div>
-        )}
-        {sim.error && (
+        {connected === null && <p role="status">Connecting to the backend…</p>}
+        {connected === true && <p role="status">Connected to the backend.</p>}
+        {connected === false && (
           <p className="banner" role="alert">
-            {sim.error}
+            <strong>Cannot reach the backend.</strong> Check that it is running on
+            http://localhost:5000. Retrying automatically.
           </p>
         )}
-        {sim.state && (
-          <p>
-            Tick {sim.state.tick} · {sim.state.ships.length} ships
-          </p>
-        )}
-        <Controls
-          disabled={sim.connection !== 'online' || !sim.state}
-          busy={sim.busy}
-          playing={sim.playing}
-          onReset={sim.reset}
-          onStep={sim.step}
-          onTogglePlay={sim.togglePlay}
-        />
       </div>
     </main>
   );
