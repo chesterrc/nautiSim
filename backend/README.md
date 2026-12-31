@@ -37,21 +37,20 @@ listening on `127.0.0.1` only.
 .venv\Scripts\python -m pytest
 ```
 
-This one command runs everything:
+This one command runs both tests, each a check of `GET /api/health`:
 
-- `tests/test_sim.py`: simulation unit tests
-- `tests/test_api.py`: API tests with Flask's test client
-- `tests/e2e/`: end-to-end API tests using Playwright for Python
-  (`pytest-playwright`). They start a real server on a free port and stop it
+- `tests/test_api.py`: with Flask's test client
+- `tests/e2e/`: end to end, using Playwright for Python
+  (`pytest-playwright`). It starts a real server on a free port and stops it
   afterwards, so nothing needs to be running.
 
-To run only the end-to-end tests:
+To run only the end-to-end test:
 
 ```powershell
 .venv\Scripts\python -m pytest tests/e2e
 ```
 
-The end-to-end tests only send HTTP requests, so `playwright install` (the
+The end-to-end test only sends HTTP requests, so `playwright install` (the
 browser download) is not needed. Browser UI tests belong to the frontend.
 
 ## API
