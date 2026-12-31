@@ -6,6 +6,8 @@ Guidance for bots and coding agents working in this repo and the nautiSIM folder
 
 - Do not invent a tech stack, commands or architecture. If something is undecided, say so.
 - Keep it simple for now. Add complexity as development calls for it.
+- After you create a pull request, and again after each later push to it, append one line `<full head commit hash> <PR URL> <YYYY-MM-DD>` to `~/.orca/bots/clawdev/needsReview`. It is a local file outside this repo: append only, and never commit it.
+- Only a new reviewer agent started by the owner or clawDev reviews these, using `~/.orca/bots/clawdev/skills/senior-reviewer/SKILL.md`. Authors do not review their own work.
 
 ## The project
 
