@@ -34,15 +34,5 @@ git -C nautiSim status
 
 - `nautiSim\` has **no commits** and no files other than this one (not yet committed), and `git ls-remote` showed no refs on GitHub either.
 - Its local branch is `main`. `git status` reports `origin/main` as gone, which is consistent with the remote having no commits.
-- Tech stack, build/run/test commands, code layout and architecture: **undecided**. None exist in the repo.
-- `daCAD\` has a full FreeCAD-based source tree on `main`. How it relates to the platform is **not decided or not recorded**; do not assume it is part of it.
-
-## Easy mistakes
-
-- `nautiSIM` (the outer folder) and `nautiSim` (the repo inside it) differ only in capitalization. Check which one you are in.
-- The README and build files under `daCAD\` describe FreeCAD, not the nautiSIM platform.
-- Anything saved in the outer folder, outside the two repos, is not version controlled.
-
-## Keeping this file current
 
 Update the state above, and add the stack, commands and architecture, once they exist. Check the repo before relying on the dated notes.
