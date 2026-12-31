@@ -71,6 +71,6 @@ npm run build                     # output in dist\
 
 ## Current state (checked 2026-12-31)
 
-- The backend and frontend are on local `main`. Nothing has been pushed: `git ls-remote origin` shows no refs, so `git status` reports `origin/main` as gone.
+- The backend and frontend are on `main`, which is published to `origin` (a public GitHub repository).
 
 Update this file as the code changes. Check the repo before relying on the dated notes.
