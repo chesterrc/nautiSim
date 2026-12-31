@@ -73,7 +73,7 @@ npm run build                     # output in dist\
 
 `.github/workflows/pr-tests.yml` runs on pull requests (opened, updated, reopened) with read-only permissions, on Ubuntu with Python 3.12 and Node 24. It runs the backend tests, then in a separate job the frontend unit tests, build and end-to-end tests (mocked and real backend). Tests only; there is no deployment.
 
-Both checks, `Backend tests` and `Frontend tests`, are required to merge into `main`, and the branch must be up to date with `main`. This applies to admins too. Direct pushes of commits that have not passed them are rejected, so make changes on a branch and open a pull request.
+Changes reach `main` only through a pull request; direct pushes are rejected, so make changes on a branch. No approving review is needed. Both checks, `Backend tests` and `Frontend tests`, are required to merge, and the branch must be up to date with `main`. These rules apply to admins too.
 
 ## Current state (checked 2026-12-31)
 
