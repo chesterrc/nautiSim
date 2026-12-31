@@ -1,8 +1,7 @@
 # nautiSIM backend (preliminary)
 
-A small Flask app serving an in-memory 2D ocean world with three ships. There
-is no training, database or authentication. Restarting the server loses the
-world.
+A small Flask app that only has a health check so far. There is no simulation,
+training, database or authentication.
 
 Developed with Python 3.12. All commands below run from `backend/`.
 
@@ -55,54 +54,11 @@ browser download) is not needed. Browser UI tests belong to the frontend.
 
 ## API
 
-| Method and path | Body | Returns |
-|---|---|---|
-| `GET /api/health` | | `{"status":"ok"}` |
-| `GET /api/state` | | STATE |
-| `POST /api/reset` | `{"seed": int}`, optional | STATE |
-| `POST /api/step` | `{"actions": {"<shipId>": {"throttle": -1..1, "rudder": -1..1}}}` | STATE |
+| Method and path | Returns |
+|---|---|
+| `GET /api/health` | `{"status":"ok"}` |
 
-```
-STATE = {"tick": int,
-         "bounds": {"width": number, "height": number},
-         "ships": [{"id": string, "x": number, "y": number,
-                    "heading": number, "speed": number}]}
-```
-
-Units are metres, seconds and radians. The origin is bottom-left; heading 0 is
-+x and increases counterclockwise. Invalid input returns 400 with
-`{"error": string}` and leaves the world unchanged.
-
-Behaviour the contract does not spell out:
-
-- Ship ids are `ship-0`, `ship-1`, `ship-2`. The world is 1000 x 1000 m.
-- Without a seed, reset uses seed 0. The server also starts with seed 0.
-- A step body may be empty, `{}` or `{"actions": {}}`.
-- Each listed ship needs both `throttle` and `rudder`. Out-of-range values,
-  unknown ship ids and unknown fields are rejected, not clamped or ignored.
-- A ship with no action keeps its speed and heading. Actions last one tick.
-- One tick is 1 s. Throttle changes speed by up to 1 m/s per tick (0 to
-  10 m/s, no reversing). Rudder turns up to 10 degrees per tick, positive
-  counterclockwise, even when stopped.
-- `heading` is in `[0, 2π)`.
-- A ship that hits the edge of the world stays on it with speed 0.
-- Browser requests are allowed from `localhost` and `127.0.0.1` on any port
-  (CORS).
-
-## Layout and RL use
+## Layout
 
 - `nautisim/__init__.py`: application factory, `create_app()`
-- `nautisim/api.py`: routes and input validation
-- `nautisim/sim.py`: the simulation, with no Flask dependency
-
-An RL environment can use the simulation directly:
-
-```python
-from nautisim.sim import Action, World
-
-world = World()
-state = world.reset(seed=1)
-state = world.step({"ship-0": Action(throttle=1.0, rudder=0.0)})
-```
-
-Observations, rewards and episode termination are not defined yet.
+- `nautisim/api.py`: routes

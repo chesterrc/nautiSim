@@ -62,8 +62,7 @@ def server_url():
 
 @pytest.fixture
 def api(playwright, server_url):
-    """A Playwright request context, with the world reset to seed 0."""
+    """A Playwright request context for the running server."""
     context = playwright.request.new_context(base_url=server_url)
-    assert context.post("/api/reset", data={"seed": 0}).ok
     yield context
     context.dispose()
