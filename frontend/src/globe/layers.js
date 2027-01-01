@@ -1,4 +1,5 @@
 import { portsLayer } from './ports.js';
+import { lanesLayer } from './lanes.js';
 
 /**
  * Things drawn on top of the globe, such as port pins or shipping lines.
@@ -14,4 +15,4 @@ import { portsLayer } from './ports.js';
  *   function only to undo other things, such as event listeners.
  * - `camera`, `canvas` and `container` are for hovering and labels.
  */
-export const layers = [portsLayer];
+export const layers = [portsLayer, lanesLayer];

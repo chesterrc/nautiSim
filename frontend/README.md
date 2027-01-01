@@ -30,6 +30,7 @@ cities; hover or click a pin to see its name.
 - `src/globe/layers.js`: where to add things on the globe; it documents how.
 - `src/globe/geo.js`: latitude and longitude to a 3D position.
 - `src/globe/ports.js`: port pins; hover or click one for its port and city.
+- `src/globe/lanes.js`: the shipping lanes, drawn as dotted lines.
 - `src/data/README.md`: source and license of the map data.
 
 ## Test
