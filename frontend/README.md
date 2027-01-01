@@ -21,7 +21,8 @@ Open the URL Vite prints (http://localhost:5173 by default). `/api` is proxied t
 the backend at `http://localhost:5000`. The UI does not call the backend yet, so
 it runs without one.
 
-Drag to orbit, right-drag to pan, scroll to zoom.
+Left-drag to orbit, Shift + left-drag to pan, scroll to zoom. The right button is
+left to the browser, so right-click opens its menu.
 
 ## Test
 
