@@ -1,3 +1,5 @@
+import { portsLayer } from './ports.js';
+
 /**
  * Things drawn on top of the globe, such as port pins or shipping lines.
  *
@@ -12,4 +14,4 @@
  *   function only to undo other things, such as event listeners.
  * - `camera`, `canvas` and `container` are for hovering and labels.
  */
-export const layers = [];
+export const layers = [portsLayer];
