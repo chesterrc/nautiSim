@@ -34,7 +34,10 @@ test('loads without page errors or a backend status', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('renders the ocean on a 3D canvas', async ({ page }) => {
+const isOcean = ([red, , blue]) => blue - red > 100;
+const isLand = ([red, green, blue]) => Math.abs(red - green) < 30 && blue < 110 && green > 50;
+
+test('renders a globe with the oceans highlighted', async ({ page }) => {
   await open(page);
   const canvas = page.locator('canvas');
   await expect(canvas).toBeVisible();
@@ -42,16 +45,15 @@ test('renders the ocean on a 3D canvas', async ({ page }) => {
   expect(box.width).toBeGreaterThan(500);
   expect(box.height).toBeGreaterThan(300);
 
-  // The middle of the view is water: blue, and darker than the pale sky.
-  await expect
-    .poll(async () => {
-      const [red, , blue] = await pixel(page, 0.55, 0.55);
-      return red < 100 && blue - red > 40;
-    })
-    .toBe(true);
+  // The view starts over 20°N 0°E: the Sahara in the middle, the Atlantic to its west.
+  await expect.poll(async () => isLand(await pixel(page, 0.5, 0.5))).toBe(true);
+  expect(isOcean(await pixel(page, 0.345, 0.47))).toBe(true);
+  // Outside the globe is neither.
+  const space = await pixel(page, 0.1, 0.5);
+  expect(isOcean(space) || isLand(space)).toBe(false);
 });
 
-test('orbits the camera by dragging', async ({ page }) => {
+test('rotates the globe by dragging', async ({ page }) => {
   await open(page);
   const canvas = page.locator('canvas');
   await page.waitForTimeout(300);
@@ -93,22 +95,15 @@ test('does not move the camera with the right button', async ({ page }) => {
   expect((await canvas.screenshot()).equals(before)).toBe(true);
 });
 
-for (const [name, key] of [['pans with Shift and the left button', 'Shift'], ['zooms with the wheel']]) {
-  test(name, async ({ page }) => {
-    await open(page);
-    const canvas = page.locator('canvas');
-    await page.waitForTimeout(300);
-    const before = await canvas.screenshot();
-    await page.mouse.move(800, 400);
-    if (key) {
-      await page.keyboard.down(key);
-      await page.mouse.down();
-      await page.mouse.move(500, 300, { steps: 10 });
-      await page.mouse.up();
-      await page.keyboard.up(key);
-    } else {
-      await page.mouse.wheel(0, 600);
-    }
-    await expect.poll(async () => (await canvas.screenshot()).equals(before)).toBe(false);
-  });
-}
+test('zooms with the wheel', async ({ page }) => {
+  await open(page);
+  const onGlobe = async () => {
+    const colour = await pixel(page, 0.1, 0.5);
+    return isOcean(colour) || isLand(colour);
+  };
+  await expect.poll(async () => isLand(await pixel(page, 0.5, 0.5))).toBe(true);
+  expect(await onGlobe()).toBe(false); // space beside the globe
+  await page.mouse.move(800, 400);
+  for (let i = 0; i < 20; i++) await page.mouse.wheel(0, -600);
+  await expect.poll(onGlobe).toBe(true); // close up, the globe fills the window
+});

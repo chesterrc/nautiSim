@@ -11,7 +11,7 @@ Guidance for bots and coding agents working in this repo and the nautiSIM folder
 
 nautiSIM is an RL (reinforcement learning) simulation platform: an ocean simulation with autonomous ships.
 
-So far the code is a preliminary skeleton: a backend with only a health check, and a frontend that draws an ocean scene and does not call the backend yet. There are no ships, simulation or training yet.
+So far the code is a preliminary skeleton: a backend with only a health check, and a frontend that opens on a 3D globe and does not call the backend yet. There are no ships, simulation or training yet.
 
 ## Layout
 
@@ -38,7 +38,7 @@ git -C nautiSim status
 ## Stack
 
 - **Backend:** Python and Flask. Tests use pytest and Playwright for Python. The only route is `GET /api/health`, which returns `{"status":"ok"}`.
-- **Frontend:** React, three.js and Vite (plain JavaScript). Tests use Vitest, React Testing Library and Playwright. It draws a water plane with an orbit camera.
+- **Frontend:** React, three.js and Vite (plain JavaScript). Tests use Vitest, React Testing Library and Playwright. It opens on `StartPage`, a globe with the oceans highlighted (`frontend/src/globe/`). Map data, with its source and license, is in `frontend/src/data/`.
 - The frontend's dev and preview servers proxy `/api` to `http://localhost:5000`.
 
 ## Commands
