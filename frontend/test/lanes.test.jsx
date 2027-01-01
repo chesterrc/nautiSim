@@ -100,6 +100,16 @@ describe('lanesLayer', () => {
   });
 });
 
+describe('dot size', () => {
+  it('leaves the device pixel ratio to three.js', () => {
+    vi.stubGlobal('devicePixelRatio', 2);
+    const globe = new Group();
+    lanesLayer({ globe });
+    expect(globe.children[0].material.size).toBe(2.5);
+    vi.unstubAllGlobals();
+  });
+});
+
 describe('LaneNote', () => {
   it('says what the lines are and credits the data', () => {
     const { container } = render(<LaneNote />);

@@ -29,7 +29,7 @@ export function lanesLayer({ globe }) {
   );
   const material = new THREE.PointsMaterial({
     color: 0xffd75e,
-    size: 2.5 * window.devicePixelRatio, // screen pixels at any zoom
+    size: 2.5, // CSS pixels at any zoom; three.js applies the device pixel ratio
     sizeAttenuation: false,
   });
   globe.add(new THREE.Points(geometry, material));
