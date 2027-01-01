@@ -6,6 +6,9 @@ import './ports.css';
 const PIN_SIZE = 28; // CSS pixels; the pin's tip is at the centre of this square
 const HEAD_HEIGHT = 7; // CSS pixels from the tip to the middle of the pin's head
 const HIT_DISTANCE = 10;
+const LABEL_MARGIN = 8; // CSS pixels kept between the label and the window's edges
+const LABEL_ABOVE = 20; // from the pin's tip up to the bottom of the label
+const LABEL_BELOW = 8; // from the tip down to the label, when there is no room above
 
 /** Positions of the pins, as x, y, z for each port in turn. */
 export function pinPositions(list) {
@@ -29,22 +32,43 @@ function hideFarSide(shader) {
 }
 
 /**
+ * Where a pin's tip is, in pixels from the top left of a view of the given size,
+ * or null if the port is on the far side of the globe.
+ */
+function tipOnScreen(port, { globe, camera, width, height }) {
+  const surface = latLonToVector3(port.lat, port.lon);
+  const eye = globe.worldToLocal(camera.position.clone());
+  if (surface.dot(eye.sub(surface)) <= 0) return null; // over the horizon
+  const point = globe.localToWorld(surface).project(camera);
+  return { x: ((point.x + 1) / 2) * width, y: ((1 - point.y) / 2) * height };
+}
+
+/**
+ * Top left corner for a label of the given size: centred above the pin's tip, or
+ * below it if there is no room above, and always inside the view.
+ */
+export function placeLabel(tip, label, view) {
+  const clamp = (value, size, limit) =>
+    Math.max(LABEL_MARGIN, Math.min(value, limit - size - LABEL_MARGIN));
+  let top = tip.y - LABEL_ABOVE - label.height;
+  if (top < LABEL_MARGIN) top = tip.y + LABEL_BELOW;
+  return {
+    left: clamp(tip.x - label.width / 2, label.width, view.width),
+    top: clamp(top, label.height, view.height),
+  };
+}
+
+/**
  * The port whose pin is under the point (x, y), in pixels from the top left of a
  * view of the given size. Ports on the far side of the globe are not found.
  */
-export function findPort(list, x, y, { globe, camera, width, height }) {
-  const eye = globe.worldToLocal(camera.position.clone());
+export function findPort(list, x, y, view) {
   let found = null;
   let nearest = HIT_DISTANCE;
   for (const port of list) {
-    const surface = latLonToVector3(port.lat, port.lon);
-    if (surface.dot(eye.clone().sub(surface)) <= 0) continue; // over the horizon
-    const point = globe.localToWorld(surface);
-    point.project(camera);
-    const distance = Math.hypot(
-      ((point.x + 1) / 2) * width - x,
-      ((1 - point.y) / 2) * height - HEAD_HEIGHT - y,
-    );
+    const tip = tipOnScreen(port, view);
+    if (!tip) continue;
+    const distance = Math.hypot(tip.x - x, tip.y - HEAD_HEIGHT - y);
     if (distance <= nearest) [found, nearest] = [port, distance];
   }
   return found;
@@ -88,28 +112,57 @@ export function portsLayer({ globe, camera, canvas, container }) {
   label.className = 'port-label';
   label.setAttribute('role', 'tooltip');
   label.hidden = true;
-  container.appendChild(label);
+  // On the body rather than in the scene, so the page's title and credit cannot cover it.
+  document.body.appendChild(label);
 
+  let shown = null; // the port named by the label
+  let clicked = false; // whether it was opened by a click or tap
+  const viewOf = (box) => ({ globe, camera, width: box.width, height: box.height });
   const hide = () => {
+    shown = null;
+    clicked = false;
     label.hidden = true;
     canvas.style.cursor = '';
   };
+  const place = () => {
+    const box = canvas.getBoundingClientRect();
+    const tip = tipOnScreen(shown, viewOf(box));
+    if (!tip) return hide();
+    const { left, top } = placeLabel(
+      tip,
+      { width: label.offsetWidth, height: label.offsetHeight },
+      box,
+    );
+    label.style.left = `${box.left + left}px`;
+    label.style.top = `${box.top + top}px`;
+  };
+  // Created after the globe's own observer, so the camera is already up to date.
+  const observer = new ResizeObserver(() => shown && place());
+  observer.observe(container);
   const show = (event) => {
     const box = canvas.getBoundingClientRect();
     const x = event.clientX - box.left;
     const y = event.clientY - box.top;
-    const port = findPort(ports, x, y, { globe, camera, width: box.width, height: box.height });
+    const port = findPort(ports, x, y, viewOf(box));
     if (!port) return hide();
     label.textContent = `Port: ${port.name} · City: ${port.city}, ${port.country}`;
-    label.style.left = `${x}px`;
-    label.style.top = `${y}px`;
-    label.hidden = false;
+    label.hidden = false; // before placing it, so that it can be measured
+    if (port !== shown) clicked = false;
+    shown = port;
+    place();
     canvas.style.cursor = 'pointer';
   };
   // No label while dragging.
   const move = (event) => (event.buttons ? hide() : show(event));
+  const click = (event) => {
+    show(event);
+    clicked = shown !== null;
+  };
+  // A clicked label stays when the pointer leaves, as it does when the window is
+  // made smaller than where the pointer was.
+  const leave = () => clicked || hide();
 
-  const listeners = { pointermove: move, pointerdown: hide, pointerleave: hide, wheel: hide, click: show };
+  const listeners = { pointermove: move, pointerdown: hide, pointerleave: leave, wheel: hide, click };
   for (const [type, listener] of Object.entries(listeners)) {
     canvas.addEventListener(type, listener, { passive: true });
   }
@@ -118,6 +171,7 @@ export function portsLayer({ globe, camera, canvas, container }) {
     for (const [type, listener] of Object.entries(listeners)) {
       canvas.removeEventListener(type, listener);
     }
+    observer.disconnect();
     label.remove();
   };
 }

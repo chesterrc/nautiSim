@@ -2,7 +2,7 @@ import { Group, PerspectiveCamera } from 'three';
 import { describe, expect, it } from 'vitest';
 import ports from '../src/data/ports.json';
 import { latLonToVector3 } from '../src/globe/geo.js';
-import { findPort, pinPositions } from '../src/globe/ports.js';
+import { findPort, pinPositions, placeLabel } from '../src/globe/ports.js';
 
 describe('pinPositions', () => {
   it('places each pin at its latitude and longitude, on the surface', () => {
@@ -44,6 +44,24 @@ describe('findPort', () => {
   it('ignores pins on the far side of the globe', () => {
     expect(findPort([back], 400, 293, view)).toBeNull();
     expect(findPort([back, front], 400, 293, view)).toBe(front);
+  });
+});
+
+describe('placeLabel', () => {
+  const view = { width: 400, height: 300 };
+  const label = { width: 200, height: 40 };
+
+  it('centres the label above the pin', () => {
+    expect(placeLabel({ x: 200, y: 150 }, label, view)).toEqual({ left: 100, top: 90 });
+  });
+
+  it.each([
+    ['left', { x: 5, y: 150 }, { left: 8, top: 90 }],
+    ['right', { x: 395, y: 150 }, { left: 192, top: 90 }],
+    ['top, going below the pin', { x: 200, y: 10 }, { left: 100, top: 18 }],
+    ['bottom', { x: 200, y: 340 }, { left: 100, top: 252 }],
+  ])('keeps the label inside the view at the %s edge', (_edge, tip, expected) => {
+    expect(placeLabel(tip, label, view)).toEqual(expected);
   });
 });
 
