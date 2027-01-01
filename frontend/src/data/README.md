@@ -45,8 +45,10 @@ Each lane is a list of `[longitude, latitude]` points; `passages` are the
 - Credit (shown on the page): the package has no set credit line, only "This data
   was obtained through a partnership with IMF, as part of IMF's World Seaborne
   Trade Monitoring System (Cerdeiro, Komaromi, Liu and Saeed, 2020)". The page
-  credits the dataset, the World Bank and that system, links the license and says
-  the lines are derived.
+  shows, with the dataset name and license linked: "The World Bank: Global
+  Shipping Traffic Density: IMF World Seaborne Trade Monitoring System
+  (Cerdeiro, Komaromi, Liu and Saeed, 2020). Modified from the original; CC BY
+  4.0." Its note also says that connected places are chosen by hand.
 - The source raster (9.8 GB) is not in the repository.
 
 ### Which lanes are "most common"

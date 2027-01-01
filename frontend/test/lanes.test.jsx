@@ -126,8 +126,17 @@ describe('LaneNote', () => {
     expect(container.textContent).toContain(
       'approximate corridors derived from 2015-2021 commercial-vessel AIS position density',
     );
+    expect(container.textContent).toContain('Connected places are chosen by hand.');
     expect(container.textContent).toContain('not for navigation');
-    expect(screen.getByRole('link', { name: 'CC BY 4.0' })).toBeTruthy();
-    expect(container.textContent).toContain('World Bank');
+    expect(container.textContent).toContain(
+      'The World Bank: Global Shipping Traffic Density: IMF World Seaborne Trade Monitoring System ' +
+        '(Cerdeiro, Komaromi, Liu and Saeed, 2020). Modified from the original; CC BY 4.0.',
+    );
+    expect(screen.getByRole('link', { name: 'Global Shipping Traffic Density' }).href).toBe(
+      'https://datacatalog.worldbank.org/search/dataset/0037580/global-shipping-traffic-density',
+    );
+    expect(screen.getByRole('link', { name: 'CC BY 4.0' }).href).toBe(
+      'https://creativecommons.org/licenses/by/4.0/',
+    );
   });
 });
