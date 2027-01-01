@@ -1,3 +1,4 @@
+import { portsLayer } from './ports.js';
 import { lanesLayer } from './lanes.js';
 
 /**
@@ -14,4 +15,4 @@ import { lanesLayer } from './lanes.js';
  *   function only to undo other things, such as event listeners.
  * - `camera`, `canvas` and `container` are for hovering and labels.
  */
-export const layers = [lanesLayer];
+export const layers = [portsLayer, lanesLayer];

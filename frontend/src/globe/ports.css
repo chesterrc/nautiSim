@@ -1,0 +1,14 @@
+.port-label {
+  position: fixed;
+  z-index: 1;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(20rem, 100% - 16px);
+  overflow-wrap: anywhere;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 95%);
+  color: #102a3c;
+  font-size: 0.85rem;
+  pointer-events: none;
+}
