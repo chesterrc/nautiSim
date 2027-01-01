@@ -1,7 +1,7 @@
 # nautiSIM frontend (preliminary)
 
-A Vite + React app that draws an ocean plane with three.js, with an orbit camera.
-There are no ships and no simulation controls.
+A Vite + React app that opens on a `StartPage`: a three.js globe of the Earth with
+the oceans highlighted. There are no ships and no simulation controls.
 
 ## Setup
 
@@ -21,8 +21,14 @@ Open the URL Vite prints (http://localhost:5173 by default). `/api` is proxied t
 the backend at `http://localhost:5000`. The UI does not call the backend yet, so
 it runs without one.
 
-Left-drag to orbit, Shift + left-drag to pan, scroll to zoom. The right button is
-left to the browser, so right-click opens its menu.
+Left-drag to rotate the globe, scroll to zoom. The right button is left to the
+browser, so right-click opens its menu.
+
+## Globe
+
+- `src/globe/layers.js`: where to add things on the globe; it documents how.
+- `src/globe/geo.js`: latitude and longitude to a 3D position.
+- `src/data/README.md`: source and license of the map data.
 
 ## Test
 

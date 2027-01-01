@@ -1,12 +1,5 @@
-import OceanScene from './scene/OceanScene.jsx';
+import StartPage from './StartPage.jsx';
 
 export default function App() {
-  return (
-    <main>
-      <OceanScene />
-      <div className="hud">
-        <h1>nautiSIM</h1>
-      </div>
-    </main>
-  );
+  return <StartPage />;
 }

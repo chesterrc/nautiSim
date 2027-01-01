@@ -28,3 +28,19 @@ main,
   margin: 0;
   font-size: 1.2rem;
 }
+
+.scene [role='alert'] {
+  position: absolute;
+  top: 80px;
+  left: 12px;
+  color: #fff;
+}
+
+.credit {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  margin: 0;
+  font-size: 0.75rem;
+  color: #c9d8e4;
+}
