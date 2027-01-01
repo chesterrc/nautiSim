@@ -3,20 +3,9 @@ import { expect, test } from '@playwright/test';
 // Set E2E_REAL=1 to send /api to the real backend instead of mocking it.
 const REAL = !!process.env.E2E_REAL;
 
-async function mockHealth(page) {
-  const api = { online: true };
-  await page.route('**/api/health', (route) =>
-    api.online
-      ? route.fulfill({ json: { status: 'ok' } })
-      : route.fulfill({ status: 500, body: '' }), // as the dev proxy does
-  );
-  return api;
-}
-
 async function open(page) {
-  if (!REAL) await mockHealth(page);
   await page.goto('/');
-  await expect(page.getByRole('status')).toHaveText('Connected to the backend.');
+  await expect(page.getByRole('heading', { name: 'nautiSIM' })).toBeVisible();
 }
 
 /** RGB of one point of the rendered page, given as fractions of the viewport. */
@@ -34,13 +23,13 @@ async function pixel(page, fx, fy) {
   );
 }
 
-test('loads and shows it is connected, without page errors', async ({ page }) => {
+test('loads without page errors or a backend status', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
   await open(page);
   await expect(page).toHaveTitle('nautiSIM');
-  await expect(page.getByRole('heading', { name: 'nautiSIM' })).toBeVisible();
+  await expect(page.getByRole('status')).toHaveCount(0);
   await expect(page.getByRole('alert')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
@@ -74,14 +63,9 @@ test('orbits the camera by dragging', async ({ page }) => {
   await expect.poll(async () => (await canvas.screenshot()).equals(before)).toBe(false);
 });
 
-// The outage is simulated in the browser, so this also runs with E2E_REAL.
-test('shows the unreachable message and recovers', async ({ page }) => {
-  const api = await mockHealth(page);
-  api.online = false;
-  await page.goto('/');
-  await expect(page.getByRole('alert')).toContainText('Cannot reach the backend');
-
-  api.online = true;
-  await expect(page.getByRole('status')).toHaveText('Connected to the backend.');
-  await expect(page.getByRole('alert')).toHaveCount(0);
+// The UI does not call the backend yet; this keeps the dev server's /api proxy covered.
+test('proxies /api to the real backend', async ({ request }) => {
+  test.skip(!REAL, 'set E2E_REAL=1 with the backend running');
+  const response = await request.get('/api/health');
+  expect(await response.json()).toEqual({ status: 'ok' });
 });
