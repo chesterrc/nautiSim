@@ -1,0 +1,12 @@
+.port-label {
+  position: absolute;
+  z-index: 1;
+  transform: translate(-50%, calc(-100% - 20px));
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 95%);
+  color: #102a3c;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  pointer-events: none;
+}

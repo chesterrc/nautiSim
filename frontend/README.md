@@ -22,12 +22,14 @@ the backend at `http://localhost:5000`. The UI does not call the backend yet, so
 it runs without one.
 
 Left-drag to rotate the globe, scroll to zoom. The right button is left to the
-browser, so right-click opens its menu.
+browser, so right-click opens its menu. Pins mark one port for each of many large
+cities; hover or click a pin to see its name.
 
 ## Globe
 
 - `src/globe/layers.js`: where to add things on the globe; it documents how.
 - `src/globe/geo.js`: latitude and longitude to a 3D position.
+- `src/globe/ports.js`: port pins; hover or click one for its port and city.
 - `src/data/README.md`: source and license of the map data.
 
 ## Test
