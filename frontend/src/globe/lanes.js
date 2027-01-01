@@ -3,7 +3,7 @@ import data from '../data/lanes.json';
 import { latLonToVector3 } from './geo.js';
 
 const RADIUS = 1.002; // just above the Earth's surface
-const SPACING = 0.008; // between dots, in radians of arc (about 50 km)
+const SPACING = 0.016; // between dots, in radians of arc (about 100 km)
 
 /** Dot positions spaced evenly along a lane of [longitude, latitude] points. */
 export function laneDots(points) {

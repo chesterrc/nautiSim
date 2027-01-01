@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import lanes from '../src/data/lanes.json';
 import land from '../src/data/land.json';
 import LaneNote from '../src/globe/LaneNote.jsx';
+import { latLonToVector3 } from '../src/globe/geo.js';
 import { laneDots, lanesLayer } from '../src/globe/lanes.js';
 import { layers } from '../src/globe/layers.js';
 
@@ -32,6 +33,15 @@ const inPassage = (lat, lon) =>
     ([west, south, east, north]) => lon >= west && lon <= east && lat >= south && lat <= north,
   );
 
+/** Points along a lane no more than 0.008 radians apart, closer than the dots. */
+const samples = (points) => {
+  const corners = points.map(([lon, lat]) => latLonToVector3(lat, lon));
+  return corners.slice(1).flatMap((to, i) => {
+    const steps = Math.ceil(corners[i].angleTo(to) / 0.008);
+    return Array.from({ length: steps + 1 }, (_, step) => corners[i].clone().lerp(to, step / steps));
+  });
+};
+
 describe('laneDots', () => {
   it('spaces dots evenly along the surface, across several points', () => {
     const dots = laneDots([
@@ -42,10 +52,10 @@ describe('laneDots', () => {
     expect(dots.length).toBeGreaterThan(10);
     dots.forEach((dot) => expect(dot.length()).toBeCloseTo(1.002, 5));
     for (let i = 1; i < dots.length; i++) {
-      expect(dots[i].angleTo(dots[i - 1])).toBeCloseTo(0.008, 5);
+      expect(dots[i].angleTo(dots[i - 1])).toBeCloseTo(0.016, 5);
     }
     expect(toLatLon(dots[0])[1]).toBeCloseTo(0);
-    expect(toLatLon(dots.at(-1))[1]).toBeGreaterThan(9.5);
+    expect(toLatLon(dots.at(-1))[1]).toBeGreaterThan(9);
   });
 
   it('takes the short way over 180°', () => {
@@ -58,9 +68,9 @@ describe('laneDots', () => {
 });
 
 describe('lane data', () => {
-  it('keeps every dot off drawn land, apart from canals and straits', () => {
+  it('keeps every dot and the line between them off drawn land, apart from canals and straits', () => {
     const onLand = lanes.lanes.flatMap((lane) =>
-      laneDots(lane.points)
+      [...laneDots(lane.points), ...samples(lane.points)]
         .map(toLatLon)
         .filter(([lat, lon]) => !inPassage(lat, lon) && isLand(lat, lon))
         .map((place) => [lane.from, lane.to, ...place]),
