@@ -28,6 +28,7 @@ browser, so right-click opens its menu.
 
 - `src/globe/layers.js`: where to add things on the globe; it documents how.
 - `src/globe/geo.js`: latitude and longitude to a 3D position.
+- `src/globe/lanes.js`: the shipping lanes, drawn as dotted lines.
 - `src/data/README.md`: source and license of the map data.
 
 ## Test

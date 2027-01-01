@@ -1,0 +1,16 @@
+.lane-note {
+  position: absolute;
+  left: 12px;
+  bottom: 8px;
+  max-width: min(320px, 60vw);
+  font-size: 0.75rem;
+  color: #c9d8e4;
+}
+
+.lane-note p {
+  margin: 4px 0 0;
+}
+
+.lane-note a {
+  color: inherit;
+}
