@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { createControls } from './controls.js';
 
 // Size of the water plane in metres.
 const WIDTH = 1000;
@@ -33,7 +33,7 @@ function createOcean(container) {
 
   const camera = new THREE.PerspectiveCamera(50, 1, 1, WIDTH * 20);
   camera.position.set(0, WIDTH * 0.8, WIDTH * 0.9);
-  const controls = new OrbitControls(camera, renderer.domElement);
+  const controls = createControls(camera, renderer.domElement, container);
   controls.maxPolarAngle = Math.PI / 2 - 0.05; // stay above the water
   controls.maxDistance = WIDTH * 5;
   controls.update();

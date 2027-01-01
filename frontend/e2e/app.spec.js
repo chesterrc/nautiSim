@@ -69,3 +69,46 @@ test('proxies /api to the real backend', async ({ request }) => {
   const response = await request.get('/api/health');
   expect(await response.json()).toEqual({ status: 'ok' });
 });
+
+test('leaves right-click to the browser', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() =>
+    window.addEventListener('contextmenu', (event) => (window.menuEvent = event), true),
+  );
+  await page.mouse.click(800, 400, { button: 'right' });
+  // The browser opens its menu unless something cancelled the event.
+  expect(await page.evaluate(() => window.menuEvent?.defaultPrevented)).toBe(false);
+});
+
+test('does not move the camera with the right button', async ({ page }) => {
+  await open(page);
+  const canvas = page.locator('canvas');
+  await page.waitForTimeout(300);
+  const before = await canvas.screenshot();
+  await page.mouse.move(800, 400);
+  await page.mouse.down({ button: 'right' });
+  await page.mouse.move(500, 300, { steps: 10 });
+  await page.mouse.up({ button: 'right' });
+  await page.waitForTimeout(300);
+  expect((await canvas.screenshot()).equals(before)).toBe(true);
+});
+
+for (const [name, key] of [['pans with Shift and the left button', 'Shift'], ['zooms with the wheel']]) {
+  test(name, async ({ page }) => {
+    await open(page);
+    const canvas = page.locator('canvas');
+    await page.waitForTimeout(300);
+    const before = await canvas.screenshot();
+    await page.mouse.move(800, 400);
+    if (key) {
+      await page.keyboard.down(key);
+      await page.mouse.down();
+      await page.mouse.move(500, 300, { steps: 10 });
+      await page.mouse.up();
+      await page.keyboard.up(key);
+    } else {
+      await page.mouse.wheel(0, 600);
+    }
+    await expect.poll(async () => (await canvas.screenshot()).equals(before)).toBe(false);
+  });
+}
